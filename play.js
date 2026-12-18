@@ -159,6 +159,23 @@ for(const k of ['L','R','D','U','B','S','M']){
  for(const evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,up);
  b.addEventListener('contextmenu',e=>e.preventDefault())
 }
+// iOS: no pinch / double-tap zoom while playing; undo any zoom that slips through
+for(const g of ['gesturestart','gesturechange','gestureend'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+let lastTap=0;
+document.addEventListener('touchend',e=>{
+ const now=Date.now(),t=e.target.closest?e.target:document.body,inMenu=!t.closest('#play')||t.closest('aside');
+ if(!inMenu&&now-lastTap<350)e.preventDefault();lastTap=now
+},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+function unzoom(){
+ const vv=window.visualViewport;if(!vv||vv.scale<=1.01)return;
+ const m=document.querySelector('meta[name=viewport]'),c=m.content;
+ m.content=c.replace('maximum-scale=1','maximum-scale=1.01');
+ requestAnimationFrame(()=>{m.content=c;scrollTo(0,0)})
+}
+if(window.visualViewport)visualViewport.addEventListener('resize',unzoom);
+addEventListener('orientationchange',()=>setTimeout(unzoom,300));
 function blocked(e){
  const y1=P.y-P.h*.5,y2=e.y-e.h*.5;
  const n=Math.ceil(Math.hypot(P.x-e.x,y1-y2)/6);
