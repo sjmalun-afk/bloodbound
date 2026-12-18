@@ -63,12 +63,12 @@ const NIGHTS=[
   goals:[{t:()=>`Drekktu úr hreinum manneskjum · ${Math.min(S.clean||0,2)} / 2`,d:()=>(S.clean||0)>=2},
    {t:()=>`Sigraðu sérsveitarmenn · ${Math.min(S.squad||0,3)} / 3`,d:()=>(S.squad||0)>=3}],
   final:'Komdu þér í skjól í vatnsturninum lengst til hægri'},
- {title:'Höfuðstöðvarnar',place:'höfninni',theme:'hq',under:99,dur:230,stage:6,blood:70,hide:'Gamla kapellan',
+ {title:'Höfuðstöðvarnar',place:'höfninni',theme:'hq',under:99,dur:270,stage:6,blood:85,hide:'Gamla kapellan',
   story:'Sérsveitarmennirnir báru heimilisfang á sér: gamalt vöruhús við höfnina, höfuðstöðvar vampíruveiðimannanna. Útfjólubláir lampar knúnir af rafölum vernda hverja hæð. Nú ertu nógu sterkur til að brjóta veggi.',
   hint:'Þjóttu (Shift / Þjóta) á sprungna veggi til að brjóta þá. Brothljóðið vekur verðina.',
   map:()=>build(120,(R,E)=>{R(0,16,119,17);R(12,0,110,1);R(12,2,12,12);R(12,13,12,15,'%');R(110,2,110,12);R(110,13,110,15,'%');R(13,11,109,11);R(13,6,109,6);
    R(30,11,30,15,'H');R(80,6,80,10,'H');R(50,6,51,6,'.');R(95,11,96,11,'.');R(45,12,45,15,'%');R(60,7,60,10,'%');R(95,2,95,5,'%');
-   E('S3,15 l7,15 k20,15 g25,15 v35,12 w38,12 k58,15 G55,15 w65,12 g70,15 w88,12 b100,15 b20,10 k40,10 w40,7 g50,10 G70,10 w75,7 u88,10 v90,7 w62,2 k66,5 g70,5 b85,5 G99,5 w102,2 u103,5 q107,5 l113,15 X116,15')}),
+   E('S3,15 l7,15 k20,15 b26,15 v35,12 w38,12 k58,15 G55,15 w65,12 g70,15 w88,12 b100,15 b48,15 b78,10 b30,5 b20,10 k40,10 w40,7 g50,10 G70,10 w75,7 u88,10 v90,7 w62,2 k66,5 g70,5 b85,5 G99,5 w102,2 u103,5 q107,5 l113,15 X116,15')}),
   goals:[{t:()=>`Eyðileggðu UV-rafalana · ${Math.min(S.gens||0,3)} / 3`,d:()=>(S.gens||0)>=3},
    {t:()=>'Finndu skjalið um vampíruna sem beit þig · efsta hæð',d:()=>S.file}],
   final:'Brjóttu þér leið út um austurvegginn og finndu skjól'},
@@ -146,7 +146,7 @@ function loadNight(i,fromSave,preview){
   if(c==='S'){sx=x;sy=y;m[y][x]='.'}
   else if(c==='%'){m[y][x]='#';brk.add(x+','+y)}
   else if(c==='!'){m[y][x]='#';bars.add(x+','+y)}
-  else if(DEF[c]){m[y][x]='.';const d=DEF[c];ents.push({c,...d,x:x*T+T/2,y:c==='v'||c==='w'?y*T:(y+1)*T,face:Math.random()<.5?-1:1,vl:100,state:c==='z'?'sleep':'walk',cd:0,wait:0,chaseT:0,lt:Math.random()*3,anim:Math.random()*9,home:x*T+T/2,stun:0,calm:0,turn:0});const n=ents[ents.length-1];if(c==='J')n.face=-1;if(c==='A')n.face=1}}
+  else if(DEF[c]){m[y][x]='.';const d=DEF[c];ents.push({c,...d,x:x*T+T/2,y:c==='v'||c==='w'?y*T:(y+1)*T,face:Math.random()<.5?-1:1,vl:100,state:c==='z'?'sleep':'walk',cd:0,wait:0,chaseT:0,lt:Math.random()*3,anim:Math.random()*9,home:x*T+T/2,stun:0,calm:0,turn:0});const n=ents[ents.length-1];if(c==='J')n.face=-1;if(c==='A')n.face=1;if(i===5&&n.k==='cop')Object.assign(n,{chase:100,dmg:10,see:150})}}
  map=m;const before=stage;stage=Math.max(stage,lv.stage);
  const [mx,my]=[[40,8],[73,12],[94,6],[60,16],[100,8],[72,6],[47,11],[82,4],[70,6],[76,6]][night];
  memory={x:(mx+.5)*T,y:my*T-14,taken:false};
@@ -191,7 +191,7 @@ function canSee(e,range,cone=true){
  if(Math.abs(dx)>range*(inLight()?1.35:1))return 0;
  const ey=e.y-e.h*.7,py=P.y-P.h/2;if(Math.abs(py-ey)>55)return 0;
  const n=Math.ceil(Math.abs(dx)/12)+1;for(let i=1;i<n;i++)if(solid(e.x+dx*i/n,ey+(py-ey)*i/n))return 0;return 1}
-function alarm(x){for(const e of ents)if(e.k==='cop'&&!e.dead&&e.state!=='faint'&&Math.abs(e.x-x)<450){e.chaseT=5;e.face=Math.sign(P.x-e.x)||1}}
+function alarm(x){const rad=night===5?280:450;for(const e of ents)if(e.k==='cop'&&!e.dead&&e.state!=='faint'&&Math.abs(e.x-x)<rad){e.chaseT=5;e.face=Math.sign(P.x-e.x)||1}}
 function witness(e){if(e.saw)return;e.saw=1;S.wit++;heat+=8;alarm(e.x);say(e.k==='cop'?'Lögreglan sá þig!':'Vitni sá þig og hleypur öskrandi burt!');cue('alert',e.x)}
 
 function walk(e,dir,dist){e.face=dir;const nx=e.x+dir*dist,fr=nx+dir*e.w/2;
@@ -365,7 +365,7 @@ function updEnts(dt){
    banner={a:'Viðfangsefni núll',b:'„Loksins ertu kominn.“',c:'Ég beit þig ekki af grimmd. Ég valdi þig. Komdu til mín þegar þú getur flogið.',t:6}}break;
   case'gen':if(P.dash>0&&stage>=6&&touch(e,4))destroyGen(e);break;
   case'file':if(touch(e,4)){e.dead=1;S.file=1;cue('memory');ring(e.x,e.y-8,'#ffd38a');banner={a:'Skjal veiðimannanna',b:'Viðfangsefni núll',c:'Vampíran sem beit þig hefur fylgst með þér frá fyrstu nóttinni. Síðast séð í gamla óperuhúsinu.',t:5.5}}break;
-  case'uv':if(uvOn(e)&&!P.hidden&&P.inv<=0){const dy=P.y-P.h/2-e.y;if(dy>0&&dy<150&&Math.abs(P.x-e.x)<14+dy*.45){blood-=20*dt;P.burn=.15;if(msgT<=0)say('Útfjólublátt ljós! Eyðileggðu rafalana.',1)}}break;
+  case'uv':if(uvOn(e)&&!P.hidden&&P.inv<=0){const dy=P.y-P.h/2-e.y;if(dy>0&&dy<150&&Math.abs(P.x-e.x)<14+dy*.45){blood-=(night===5?13:20)*dt;P.burn=.15;if(msgT<=0)say('Útfjólublátt ljós! Eyðileggðu rafalana.',1)}}break;
   case'exit':if(touch(e)&&mode==='run'&&blood>0){if(lv.goals.every((q,i)=>goalsDone[i]))nightDone();else if(msgT<=0)say('Ekki enn: '+lv.goals.find((q,i)=>!goalsDone[i]).t(),2)}break}}}
 
 function tick(dt){
