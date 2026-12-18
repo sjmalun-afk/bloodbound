@@ -23,6 +23,16 @@ function panel(h,hero=false){
  $('card').innerHTML=h;$('panel').scrollTop=0;
  audio.set();
 }
+const SITE='https://sjmalun-afk.github.io/bloodbound/';
+function iosTip(){
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+ const app=navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+ let framed=true;try{framed=self!==top}catch(e){}
+ document.body.classList.toggle('ios',ios);
+ if(!ios||app)return '';
+ const share='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 12v8h14v-8"/></svg>';
+ return framed?`<a class="ios-tip" href="${SITE}" target="_blank" rel="noopener">${share}<span><b>iPhone:</b> fyrir fullan skjá, opnaðu <u>sjmalun-afk.github.io/bloodbound</u> í Safari og veldu Deila → Bæta á heimaskjá</span></a>`
+  :`<span class="ios-tip">${share}<span><b>iPhone:</b> Deila → „Bæta á heimaskjá“ fyrir fullan skjá</span></span>`}
 function intro(){
  mode='intro';document.body.classList.add('home');
  const cont=save&&save.night>0;
@@ -43,7 +53,7 @@ function intro(){
  ${cont?'<button data-act="confirm">Nýr leikur</button>':''}
  <button data-act="pick" class="guide">${icon('crescent')} Velja nótt</button>
  <button data-act="help" class="guide">${icon('book')} Leiðbeiningar</button></div>
- <p class="devhint"><span class="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 1 4-5M21 15a9 9 0 0 1-4 5"/></svg> <b>Sími:</b> snúðu honum á hlið (landscape)</span><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg> <b>Tölva:</b> líka spilanlegur með lyklaborði</span></p>
+ <p class="devhint">${iosTip()}<span class="rot"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M3 9a9 9 0 0 1 4-5M21 15a9 9 0 0 1-4 5"/></svg> <b>Sími:</b> snúðu honum á hlið (landscape)</span><span class="pc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg> <b>Tölva:</b> líka spilanlegur með lyklaborði</span></p>
  </div><div class="footline">Öll sagan &nbsp; ◆ &nbsp; ${['','Ein','Tvær','Þrjár','Fjórar','Fimm','Sex','Sjö','Átta','Níu','Tíu'][NIGHTS.length]} nætur</div>`,true)
 }
 function options(){
